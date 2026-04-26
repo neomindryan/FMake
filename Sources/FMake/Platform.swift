@@ -30,6 +30,7 @@ public enum Platform: String, CaseIterable {
   case iPhoneOS, iPhoneSimulator
   case MacOSX, Catalyst
   case WatchOS, WatchSimulator
+  case XROS, XRSimulator
   
   public var name: String {
     rawValue
@@ -49,6 +50,8 @@ public enum Platform: String, CaseIterable {
     case .WatchSimulator:   return [.x86_64]
     case .MacOSX:           return [.x86_64, .arm64]
     case .Catalyst:         return [.x86_64, .arm64]
+    case .XROS:             return [.arm64]
+    case .XRSimulator:      return [.arm64]
     }
   }
   
@@ -58,6 +61,7 @@ public enum Platform: String, CaseIterable {
     case .MacOSX, .Catalyst:            return "Darwin"
     case .iPhoneOS, .iPhoneSimulator:   return "iOS"
     case .WatchOS, .WatchSimulator:     return "watchOS"
+    case .XROS, .XRSimulator:           return "visionOS"
     }
   }
   
@@ -91,6 +95,11 @@ public enum Platform: String, CaseIterable {
     case .iPhoneSimulator:  return "ios_simulator_version_min"
     case .WatchOS:          return "watchos_version_min"
     case .WatchSimulator:   return "watchos_simulator_version_min"
+    // visionOS uses the modern multi-arg form: -platform_version xros minOS sdkVer
+    // The linker has no -xros_version_min legacy form. Consumers must
+    // concatenate min twice (e.g. "$MIN $MIN") when they emit the flag.
+    case .XROS:             return "platform_version xros"
+    case .XRSimulator:      return "platform_version xros-simulator"
     }
   }
 
@@ -154,6 +163,7 @@ public enum Platform: String, CaseIterable {
     case watch = 4
     case tv4k = 5
     case mac = 6
+    case vision = 7
   }
   
   var deviceFamily: [DeviceType] {
@@ -166,6 +176,8 @@ public enum Platform: String, CaseIterable {
       return [.iphone, .ipad]
     case .WatchOS, .WatchSimulator:
       return [.watch]
+    case .XROS, .XRSimulator:
+      return [.vision]
     }
   }
   
