@@ -262,23 +262,29 @@ public func repackFrameworkToMacOS(at path: String, name: String) throws {
 
 
 public func appleCMake() -> String {
+    // Modern cmake (>=3.5) cross-compile toolchain for Apple platforms.
+    // Older versions of this function `include(Platform/Darwin)` directly,
+    // which trips _cmake_record_install_prefix on cmake >=4.x. Instead, set
+    // CMAKE_SYSTEM_NAME by APPLE_PLATFORM and let cmake load Darwin itself.
     """
-    include(Platform/Darwin)
+    if ($ENV{APPLE_PLATFORM} MATCHES "iphoneos" OR $ENV{APPLE_PLATFORM} MATCHES "iphonesimulator")
+        set(CMAKE_SYSTEM_NAME iOS)
+    elseif ($ENV{APPLE_PLATFORM} MATCHES "appletv")
+        set(CMAKE_SYSTEM_NAME tvOS)
+    elseif ($ENV{APPLE_PLATFORM} MATCHES "watch")
+        set(CMAKE_SYSTEM_NAME watchOS)
+    elseif ($ENV{APPLE_PLATFORM} MATCHES "xros")
+        set(CMAKE_SYSTEM_NAME visionOS)
+    else()
+        set(CMAKE_SYSTEM_NAME Darwin)
+    endif()
 
     list(APPEND CMAKE_FIND_ROOT_PATH $ENV{SECOND_FIND_ROOT_PATH})
     set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO")
 
-    set(BITCODE "-fembed-bitcode")
-    set(CMAKE_XCODE_ATTRIBUTE_BITCODE_GENERATION_MODE "bitcode")
-    set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE "YES")
-
     if (NOT $ENV{APPLE_PLATFORM} MATCHES "macosx")
-        set(UNIX True)
-        set(APPLE True)
-
         set(CMAKE_MACOSX_BUNDLE TRUE)
         set(CMAKE_CROSSCOMPILING TRUE)
-
         set(CMAKE_OSX_SYSROOT $ENV{APPLE_SDK_PATH} CACHE PATH "Sysroot used for Apple support")
     endif()
 
